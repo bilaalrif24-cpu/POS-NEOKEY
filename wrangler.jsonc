@@ -1,0 +1,32 @@
+{
+  // POS NEOKEY - Cloudflare Worker (API) + static assets (the app) + D1 database
+  "name": "pos-neokey",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "observability": { "enabled": true },
+
+  // The app itself (public/) is served directly by Cloudflare. The Worker only receives /api/* and the daily cron.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "neokey-db",
+      // Cloudflare D1 database created by the project owner (see SETUP.md)
+      "database_id": "e397eaa2-059b-425d-ba35-acaee26fc4da",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Daily at 20:30 UTC (02:00 Sri Lanka): automatic cloud backups for PRO/trial businesses + housekeeping
+  "triggers": { "crons": ["30 20 * * *"] },
+
+  "vars": {
+    "TRIAL_DAYS": "60",
+    // "free" = after the trial the account continues on the FREE plan; "block" = locked until upgraded
+    "TRIAL_EXPIRY_BEHAVIOR": "free",
+    "REGISTRATION_OPEN": "true",
+    "AUTO_BACKUP_KEEP": "14"
+  }
+  // Secret (never put in this file):  ADMIN_BOOTSTRAP_TOKEN  ->  npx wrangler secret put ADMIN_BOOTSTRAP_TOKEN
+}
